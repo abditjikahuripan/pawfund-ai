@@ -1,0 +1,10 @@
+# Competition data and model artifacts are never redistributed
+data/
+*.csv
+*.csv.zip
+*.npy
+*.pt
+*.pth
+*.onnx
+__pycache__/
+.venv/

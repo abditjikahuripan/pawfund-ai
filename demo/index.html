@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PawFund AI — Sponsor the Overlooked</title>
+<meta name="description" content="AI finds the pets nobody sees and routes small monthly sponsors to B40 rescuers. Demo with synthetic pets; payments are mocked.">
+<style>
+:root{--ink:#16302a;--teal:#0c6b57;--teal2:#0e8568;--deep:#0a3d31;--amber:#f2a541;--coral:#e4572e;--cream:#fbf5ea;--paper:#fffdf8;--mut:#5d7269;--line:#eadfc9;--shadow:0 18px 40px -18px rgba(10,61,49,.35);--r:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;letter-spacing:-.01em}
+::selection{background:var(--amber);color:var(--deep)}
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(900px 480px at 85% -10%,rgba(242,165,65,.55),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(20,184,166,.45),transparent 60%),linear-gradient(125deg,#083c30 0%,#0c6b57 55%,#0e8568 100%)}
+.hero .paws{position:absolute;inset:0;opacity:.10;pointer-events:none}
+.hero-in{position:relative;max-width:1120px;margin:0 auto;padding:64px 24px 56px;display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{margin:18px 0 14px;font-size:clamp(38px,6vw,62px);line-height:1.04;font-weight:700}
+.hero h1 em{font-style:italic;color:var(--amber)}
+.hero p.lede{margin:0 0 26px;font-size:clamp(16px,2vw,19px);color:#e8f4ee;max-width:560px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:13px 24px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(0) scale(.98)}
+.btn-amber{background:linear-gradient(180deg,#ffb84d,var(--amber));color:#4a2c00;box-shadow:0 12px 24px -10px rgba(242,165,65,.8)}
+.btn-ghost{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.hero-stats{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.hero-stats div b{display:block;font-family:Georgia,serif;font-size:26px;line-height:1.1}
+.hero-stats div span{font-size:12.5px;color:#cfe6da;letter-spacing:.04em;text-transform:uppercase}
+.hero-art{position:relative}
+.hero-art .frame{background:rgba(255,253,248,.97);border-radius:28px;padding:14px;box-shadow:var(--shadow);transform:rotate(2.5deg);transition:transform .35s ease}
+.hero-art:hover .frame{transform:rotate(0) translateY(-4px)}
+.hero-art svg{display:block;width:100%;height:auto;border-radius:18px}
+.hero-art figcaption{color:var(--ink);font-size:13.5px;padding:10px 6px 4px;display:flex;justify-content:space-between;gap:10px}
+.chip{position:absolute;z-index:3;background:#fff;color:var(--deep);border-radius:14px;box-shadow:var(--shadow);padding:9px 14px;font-size:13px;font-weight:700;animation:float 5s ease-in-out infinite}
+.chip small{display:block;font-weight:600;color:var(--mut);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.chip.c1{left:10px;top:26px}.chip.c2{right:-14px;bottom:44px;animation-delay:-2.5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:20;background:rgba(251,245,234,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav .brand{font-family:Georgia,serif;font-weight:700;font-size:18px;margin-right:auto;color:var(--deep)}
+nav button{border:1px solid #cfe0d6;background:var(--paper);color:var(--teal);padding:9px 17px;border-radius:999px;cursor:pointer;font:inherit;font-weight:650;font-size:14.5px;transition:all .18s ease}
+nav button:hover{border-color:var(--teal2);transform:translateY(-1px)}
+nav button.on{background:var(--deep);border-color:var(--deep);color:#fff;box-shadow:0 8px 18px -8px rgba(10,61,49,.7)}
+main{max-width:1120px;margin:0 auto;padding:36px 24px 56px}
+main section{scroll-margin-top:84px}
+section h2{font-size:clamp(26px,3.4vw,34px);margin:0 0 8px;color:var(--deep)}
+.sub{color:var(--mut);max-width:760px;margin:0 0 26px}
+.hide{display:none!important}
+.fade{animation:fadeUp .45s ease both}@keyframes fadeUp{from{transform:translateY(10px)}to{transform:none}}
+/* ---------- pet cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 6px 20px -12px rgba(10,61,49,.25);transition:transform .25s ease,box-shadow .25s ease;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.art{position:relative}.art svg{display:block;width:100%;height:auto}
+.rank{position:absolute;top:12px;left:12px;background:rgba(10,61,49,.88);color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;padding:5px 11px;border-radius:999px}
+.scorepill{position:absolute;top:12px;right:12px;background:linear-gradient(180deg,#ffb84d,var(--amber));color:#4a2c00;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;box-shadow:0 8px 16px -8px rgba(0,0,0,.5)}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{margin:0;font-size:23px;color:var(--deep)}
+.meta{color:var(--mut);font-size:13.5px;margin:0}
+.meta b{color:var(--teal)}
+.story{margin:0;font-size:14.5px;color:#33514a;flex:1}
+.meter{height:9px;background:#f0e6d2;border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+.meter.over i{background:linear-gradient(90deg,var(--amber),var(--coral))}
+.meter.fund i{background:linear-gradient(90deg,var(--teal2),#14b8a6)}
+.meterlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:650;letter-spacing:.03em;text-transform:uppercase}
+.fundline{margin:2px 0 0;font-size:14.5px}.fundline b{font-family:Georgia,serif;font-size:19px;color:var(--deep)}
+.sponsor{margin-top:6px;width:100%;background:linear-gradient(180deg,#ffb84d,var(--amber));color:#4a2c00;font-size:15px;padding:13px;box-shadow:0 10px 20px -12px rgba(242,165,65,.9)}
+.sponsor:disabled{background:#e9f2ec;color:var(--teal);cursor:default;box-shadow:none;transform:none}
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--mut);background:var(--paper);border:1.5px dashed var(--line);border-radius:var(--r)}
+.toast{background:var(--deep);color:#eafff5;padding:15px 20px;border-radius:14px;margin:22px 0 0;box-shadow:var(--shadow);animation:fadeUp .4s ease both}
+/* ---------- panels / ledger / forms ---------- */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:0 6px 20px -14px rgba(10,61,49,.3)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:640px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:10px 12px;border-bottom:2px solid var(--line)}
+td{padding:13px 12px;border-bottom:1px solid #f2ead8;vertical-align:top}
+tbody tr{transition:background .15s ease}tbody tr:hover{background:#fdf6e7}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--teal);font-weight:700;white-space:nowrap}
+.feenote{display:flex;gap:14px;align-items:flex-start;background:#fdf3df;border:1px solid #f3ddae;border-radius:14px;padding:15px 18px;margin:0 0 20px;font-size:14.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+label{display:block;font-weight:650;font-size:14px;color:var(--deep);margin-bottom:14px}
+input,select,textarea{width:100%;font:inherit;padding:11px 13px;border:1.5px solid #d8e2da;border-radius:12px;margin-top:6px;background:#fff;color:var(--ink);transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal2);box-shadow:0 0 0 4px rgba(14,133,104,.15)}
+textarea{resize:vertical;min-height:84px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.dial{display:flex;align-items:center;gap:18px;background:#eef7f1;border-radius:16px;padding:16px 18px;margin:18px 0}
+.dial .n{font-family:Georgia,serif;font-size:44px;line-height:1;color:var(--deep)}
+.dial .n small{font-size:18px;color:var(--mut)}
+/* ---------- AI tab ---------- */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:0 0 22px}
+.metric{background:linear-gradient(160deg,#0a3d31,#0e8568);color:#fff;border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.metric.alt{background:linear-gradient(160deg,#7a3c10,#e4572e)}
+.metric b{font-family:Georgia,serif;font-size:38px;line-height:1.05;display:block}
+.metric span{font-size:13px;color:#d9efe4}.metric.alt span{color:#ffe9dd}
+.ai h3{color:var(--deep);margin:26px 0 6px;font-size:20px}.ai h3:first-child{margin-top:0}
+.ai p{margin:0 0 10px;color:#33514a;max-width:820px}
+footer{border-top:1px solid var(--line);padding:26px 24px 40px;text-align:center;color:var(--mut);font-size:13px}
+footer b{color:var(--deep);font-family:Georgia,serif}
+@media(max-width:860px){main section{scroll-margin-top:276px}.hero-in{grid-template-columns:1fr;padding:44px 20px 40px}.hero-art{max-width:420px}.chip.c1{left:6px}.chip.c2{right:6px}.two{grid-template-columns:1fr}nav .brand{width:100%;margin:0 0 4px}main{padding:28px 16px 44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.meter i{transition:none}}
+</style></head><body>
+
+<header class="hero">
+<svg class="paws" aria-hidden="true"><defs><pattern id="pw" width="150" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><g fill="#ffffff"><ellipse cx="40" cy="62" rx="17" ry="13"/><ellipse cx="16" cy="40" rx="7" ry="10"/><ellipse cx="34" cy="30" rx="7" ry="10"/><ellipse cx="52" cy="32" rx="7" ry="10"/><ellipse cx="66" cy="44" rx="7" ry="10"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pw)"/></svg>
+<div class="hero-in">
+<div>
+<span class="eyebrow">🐾 PawFund AI · Demo</span>
+<h1>Sponsor the pets <em>nobody sees.</em></h1>
+<p class="lede">AI finds the older, sick and less photogenic pets who wait longest — then routes small monthly sponsors to the B40 rescuers carrying their food and vet costs.</p>
+<div class="cta">
+<button class="btn btn-amber" data-show="campaigns">Meet the overlooked ↓</button>
+<button class="btn btn-ghost" data-show="how">How the AI works</button>
+</div>
+<div class="hero-stats">
+<div><b>0.2532</b><span>QWK · GroupKFold</span></div>
+<div><b>92%</b><span>to the rescuer</span></div>
+<div><b>&lt;RM100</b><span>running cost / mo</span></div>
+</div>
+</div>
+<figure class="hero-art" style="margin:0">
+<div class="chip c1"><small>Overlooked Score</small>94 / 100 — sponsor first</div>
+<div class="frame"><span id="heroArt"></span>
+<figcaption><span><b class="serif">Pakcik</b> · senior cat, kidney diet</span><span id="heroFund">RM212 / RM300</span></figcaption></div>
+<div class="chip c2"><small>Synthetic demo</small>No real pets · mock payments</div>
+</figure>
+</div>
+</header>
+
+<nav aria-label="Sections"><div class="in">
+<span class="brand">🐾 PawFund AI</span>
+<button class="on" aria-pressed="true" data-show="campaigns">Overlooked campaigns</button>
+<button aria-pressed="false" data-show="ledger">Transparency ledger</button>
+<button aria-pressed="false" data-show="rescuer">Rescuer dashboard</button>
+<button aria-pressed="false" data-show="how">How the AI works</button>
+</div></nav>
+
+<main>
+<section id="campaigns" class="fade">
+<h2>Sponsor an overlooked pet</h2>
+<p class="sub">Ranked by <b>Overlooked Score</b> = adoption-delay risk (AdoptionSpeed model trained on full historical data) × low photo appeal (Pawpularity photo model trained on 9,912 photos, CV RMSE 18.16 — demo scores are illustrative). Highest first: attention goes where the market fails. All six pets are <b>synthetic</b>, illustrated in SVG — no real animal data.</p>
+<div class="grid" id="pets"></div>
+<div id="msg" aria-live="polite"></div>
+</section>
+
+<section id="ledger" class="hide">
+<h2>Transparency ledger</h2>
+<p class="sub">Every ringgit tracked, in the open. Mock data for this demo.</p>
+<div class="feenote"><span aria-hidden="true" style="font-size:22px">🧾</span><p style="margin:0"><b>Fee, stated plainly:</b> of every amount raised, <b>92% is disbursed to the rescuer</b> and <b>8% is held for payment fees</b> — shown per row below, never hidden in the total. Disbursement is released against receipt evidence.</p></div>
+<div class="panel tablewrap"><table>
+<thead><tr><th scope="col">Date</th><th scope="col">Pet</th><th scope="col">Need</th><th scope="col" class="num">Raised</th><th scope="col" class="num">Fee (8%)</th><th scope="col" class="num">Disbursed (92%)</th><th scope="col">Status</th></tr></thead>
+<tbody id="led"></tbody></table></div>
+</section>
+
+<section id="rescuer" class="hide">
+<h2>Rescuer dashboard</h2>
+<p class="sub">Add a pet and the demo scores how overlooked it is, drafts its campaign story, and suggests a monthly target. Inputs are clamped to sane ranges; everything you type is rendered as plain text.</p>
+<div class="two">
+<div class="panel">
+<label>Pet name<input id="rname" value="Milo" maxlength="60"></label>
+<label>Type<select id="rtype"><option>Cat</option><option>Dog</option></select></label>
+<label>Age (months)<input id="rage" type="number" min="0" max="360" value="96"></label>
+<label>Health<select id="rhealth"><option value="0">Healthy</option><option value="1">Minor issue</option><option value="2" selected>Serious / senior care</option></select></label>
+<label>Photos uploaded<input id="rphoto" type="number" min="0" max="50" value="1"></label>
+<label>Description<textarea id="rdesc">Gentle senior, loves quiet corners, needs monthly kidney food.</textarea></label>
+<button class="btn btn-amber" style="width:100%" id="scoreBtn">Score my pet &amp; generate campaign</button>
+</div>
+<div class="panel" aria-live="polite"><div id="rout">
+<p class="sub" style="margin:0">👈 Fill in your pet, then press <b>“Score my pet”</b> — the generated campaign preview will appear here.</p>
+</div></div>
+</div>
+</section>
+
+<section id="how" class="hide">
+<h2>How the AI works</h2>
+<p class="sub">Honest numbers, measured on held-out folds — including where the model is weak.</p>
+<div class="metrics">
+<div class="metric"><b>0.3465</b><span>AdoptionSpeed QWK · StratifiedKFold (rounding)</span></div>
+<div class="metric"><b>0.2532</b><span>AdoptionSpeed QWK · GroupKFold by rescuer — the realistic estimate</span></div>
+<div class="metric"><b>0.261</b><span>Best regularised config, GroupKFold — a trade-off, not a clear win</span></div>
+<div class="metric alt"><b>18.16</b><span>Pawpularity image+metadata CV RMSE vs 20.59 predicting the mean</span></div>
+</div>
+<div class="panel ai">
+<h3>1 · Adoption-delay model</h3>
+<p>Gradient boosting on tabular features + description text, trained on PetFinder.my's full historical Adoption Prediction data (14,993 pets, 5,595 rescuers). Honest 5-fold CV quadratic weighted kappa (rounding): <b>0.3465 StratifiedKFold</b> and <b>0.2532 under stricter GroupKFold by rescuer</b> — the harder, more realistic estimate for unseen rescuers. A small regularization grid (SVD 20/40 × num_leaves 15/31/63, selected on GroupKFold, so best-of-6 optimistic) found SVD 20 + 31 leaves at <b>0.261 GroupKFold vs 0.2532</b> for the original config, but that same config scored lower on StratifiedKFold (<b>0.329 vs 0.3465</b>) — a trade-off, not a clear overall win.</p>
+<h3>2 · Photo-appeal model</h3>
+<p>Trained on the Pawpularity dataset (9,912 photos, 5-fold CV): photo tags alone (blur, face, eyes, occlusion…) predict popularity only weakly — <b>metadata-only RMSE 20.59</b>, no better than predicting the mean (20.59). The pixels carry the signal: a <b>frozen EfficientNet-B0</b> backbone (pretrained, not fine-tuned) with a ridge head reaches <b>image-only RMSE 18.17</b> and <b>image+metadata RMSE 18.16</b>. Honest limits: the backbone is frozen, so fine-tuning may do better; this static demo still uses photo-count heuristics and flags blur, hidden face and distance so rescuers know exactly how to retake the photo.</p>
+<h3>3 · Overlooked Score</h3>
+<p>Combines both signals: slow to adopt + low appeal = sponsored first. Donor matching prioritises B40 rescuers, and every campaign above is ranked by this score, highest first.</p>
+<h3>Cost</h3>
+<p>Static frontend + serverless + CPU inference — <b>under RM100/month</b> at demo scale, well inside the RM1,000/month Budget Award target.</p>
+</div>
+</section>
+</main>
+
+<footer><b>PawFund AI</b> demo · synthetic pets only · mock payments · no scraping · Apache-2.0</footer>
+
+<script>
+const pets=[
+{name:"Pakcik",type:"Cat",age:132,health:"Senior, kidney diet",over:94,need:"Kidney food + vet",goal:300,raised:212,rescuer:"Aunty Lim (B40), Penang",fur:"#e8a15c",fur2:"#fff3e2",bg:["#fdeeda","#f7cf9f"],collar:"#0c6b57",patch:0},
+{name:"Bella",type:"Dog",age:84,health:"Three legs, gentle",over:89,need:"Joint supplement",goal:240,raised:96,rescuer:"Ravi's shelter (B40), Ipoh",fur:"#b07a4a",fur2:"#f6e3cd",bg:["#e7f2ea","#bcdcc8"],collar:"#e4572e",patch:1},
+{name:"Kopi",type:"Cat",age:60,health:"Shy, FIV+",over:86,need:"Monthly meds",goal:180,raised:141,rescuer:"Mak Su (B40), Kota Bharu",fur:"#3c3a44",fur2:"#6b6878",bg:["#ece7f5","#c9bfe0"],collar:"#f2a541",patch:0},
+{name:"Rocky",type:"Dog",age:108,health:"Senior, cataracts",over:82,need:"Eye drops + food",goal:260,raised:58,rescuer:"Uncle Tan (B40), Melaka",fur:"#8d9299",fur2:"#e8eaec",bg:["#e6eef5","#b9cfe2"],collar:"#14532d",patch:1},
+{name:"Mimi",type:"Cat",age:36,health:"Healthy, plain coat",over:71,need:"Food + litter",goal:150,raised:122,rescuer:"Siti (B40), Kuantan",fur:"#c9b8a6",fur2:"#f7efe4",bg:["#fdf0ec","#f3cdbd"],collar:"#b03a5b",patch:0},
+{name:"Buddy",type:"Dog",age:48,health:"Healthy, big breed",over:64,need:"Food",goal:200,raised:173,rescuer:"Devi (B40), Seremban",fur:"#d9b26a",fur2:"#fbf0d8",bg:["#eef5e2","#cfe0ae"],collar:"#1d4e89",patch:0}];
+pets.sort((a,b)=>b.over-a.over);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Synthetic SVG portrait — drawn in code, no real pet photos. */
+function art(p,id){
+ const cat=p.type==="Cat",uid=id+"g";
+ const ears=cat
+  ?`<path d="M92 96 L78 34 L132 62 Z" fill="${p.fur}"/><path d="M208 96 L222 34 L168 62 Z" fill="${p.fur}"/><path d="M95 84 L88 50 L116 66 Z" fill="#f4a9a0"/><path d="M205 84 L212 50 L184 66 Z" fill="#f4a9a0"/>`
+  :`<path d="M84 78 Q46 96 58 158 Q64 192 92 184 Q104 128 96 92 Z" fill="${p.fur}"/><path d="M216 78 Q254 96 242 158 Q236 192 208 184 Q196 128 204 92 Z" fill="${p.fur}"/>`;
+ const patch=p.patch?`<ellipse cx="196" cy="112" rx="30" ry="26" fill="${p.fur2}" opacity=".85"/>`:"";
+ const stripes=cat?`<path d="M132 66 q4 14 0 26 M150 62 v26 M168 66 q-4 14 0 26" stroke="${p.fur2}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>`:"";
+ const whiskers=cat?`<path d="M58 148 L104 154 M62 168 L104 164 M242 148 L196 154 M238 168 L196 164" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".75"/>`:"";
+ const muzzle=cat
+  ?`<ellipse cx="150" cy="162" rx="34" ry="24" fill="${p.fur2}"/><path d="M141 152 h18 l-9 10 Z" fill="#e2725b"/><path d="M150 162 q0 10 -12 10 M150 162 q0 10 12 10" stroke="#7a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  :`<ellipse cx="150" cy="166" rx="40" ry="30" fill="${p.fur2}"/><ellipse cx="150" cy="152" rx="15" ry="10" fill="#33302e"/><path d="M150 162 v10 M150 172 q-14 12 -26 4 M150 172 q14 12 26 4" stroke="#7a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M138 186 q12 16 24 0 q-2 20 -12 20 q-10 0 -12 -20" fill="#f08a8a"/>`;
+ return `<svg viewBox="0 0 300 225" role="img" aria-label="Synthetic illustration of ${esc(p.name)}, a ${p.type.toLowerCase()}">
+ <defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.bg[0]}"/><stop offset="1" stop-color="${p.bg[1]}"/></linearGradient></defs>
+ <rect width="300" height="225" fill="url(#${uid})"/>
+ <circle cx="252" cy="42" r="24" fill="#fff7e0" opacity=".9"/><circle cx="40" cy="52" r="5" fill="#fff" opacity=".7"/><circle cx="66" cy="30" r="3.5" fill="#fff" opacity=".7"/>
+ <path d="M0 196 Q80 172 150 192 T300 188 V225 H0 Z" fill="#ffffff" opacity=".45"/>
+ ${ears}<ellipse cx="150" cy="132" rx="74" ry="68" fill="${p.fur}"/>${patch}${stripes}
+ <ellipse cx="118" cy="126" rx="10" ry="13" fill="#26221f"/><ellipse cx="182" cy="126" rx="10" ry="13" fill="#26221f"/>
+ <circle cx="121" cy="121" r="3.5" fill="#fff"/><circle cx="185" cy="121" r="3.5" fill="#fff"/>
+ <ellipse cx="96" cy="152" rx="11" ry="7" fill="#f4a9a0" opacity=".65"/><ellipse cx="204" cy="152" rx="11" ry="7" fill="#f4a9a0" opacity=".65"/>
+ ${muzzle}${whiskers}
+ <path d="M104 196 Q150 214 196 196 L196 210 Q150 228 104 210 Z" fill="${p.collar}"/><circle cx="150" cy="210" r="7" fill="#f2a541" stroke="#c77f1a" stroke-width="2"/>
+ </svg>`;
+}
+function story(p){return `${p.name} has waited quietly while younger, cuter pets found homes. ${p.health}. A small monthly sponsor covers ${p.need.toLowerCase()} so ${p.rescuer.split(' (')[0]} can keep saying yes to the next rescue.`}
+function render(){
+ const hf=document.getElementById('heroFund');if(hf&&pets[0])hf.textContent=`RM${pets[0].raised} / RM${pets[0].goal}`;
+ const grid=document.getElementById('pets');
+ grid.innerHTML=pets.length?pets.map((p,i)=>{
+  const pct=Math.min(100,Math.round(p.raised/p.goal*100)),full=p.raised>=p.goal;
+  return `<article class="card">
+  <div class="art">${art(p,'p'+i)}<span class="rank">#${i+1} most overlooked</span><span class="scorepill">${p.over}/100</span></div>
+  <div class="body">
+  <h3>${esc(p.name)}</h3>
+  <p class="meta"><b>${p.type}</b> · ${p.age<12?p.age+' mo':Math.round(p.age/12)+' yrs'} · ${esc(p.health)}<br>Rescuer: ${esc(p.rescuer)}</p>
+  <div><div class="meterlab"><span>Overlooked Score</span><span>${p.over}/100</span></div>
+  <div class="meter over" role="img" aria-label="Overlooked Score ${p.over} of 100"><i data-w="${p.over}"></i></div></div>
+  <p class="story">${esc(story(p))}</p>
+  <p class="fundline"><b>RM${p.raised}</b> of RM${p.goal}/mo · ${esc(p.need)}</p>
+  <div class="meter fund" role="img" aria-label="Funded ${pct} percent"><i data-w="${pct}"></i></div>
+  <button class="btn sponsor" data-sponsor="${i}" ${full?'disabled':''}>${full?'Fully funded 💛':'Sponsor RM20/mo (mock)'}</button>
+  </div></article>`}).join('')
+ :`<div class="empty">🐾 No campaigns yet — when a rescuer adds a pet, it will appear here, most overlooked first.</div>`;
+ document.getElementById('led').innerHTML=pets.length?pets.map(p=>{
+  const fee=(p.raised*0.08).toFixed(2),dis=(p.raised*0.92).toFixed(2);
+  return `<tr><td>2026-12-01</td><td><b>${esc(p.name)}</b></td><td>${esc(p.need)}</td><td class="num">RM${p.raised}</td><td class="num">RM${fee}</td><td class="num"><b>RM${dis}</b></td><td class="ok">✅ receipt uploaded</td></tr>`}).join('')
+ :`<tr><td colspan="7" style="text-align:center;color:var(--mut)">No disbursements yet.</td></tr>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  document.querySelectorAll('.meter i').forEach(el=>el.style.width=el.dataset.w+'%');}));
+}
+function sponsor(i){
+ if(!pets[i]||pets[i].raised>=pets[i].goal)return;
+ pets[i].raised=Math.min(pets[i].goal,pets[i].raised+20);render();
+ document.getElementById('msg').innerHTML=`<div class="toast">💛 Mock sponsorship recorded for ${esc(pets[i].name)}: RM20/mo. No real payment taken. Ledger updated — 92% to the rescuer, 8% payment fee.</div>`;
+ document.getElementById('msg').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function show(id){
+ document.querySelectorAll('main section').forEach(s=>{s.classList.add('hide');s.classList.remove('fade')});
+ const sec=document.getElementById(id);if(!sec)return;
+ sec.classList.remove('hide');void sec.offsetWidth;sec.classList.add('fade');
+ document.querySelectorAll('nav button[data-show]').forEach(b=>{
+  const on=b.dataset.show===id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+ /* Scroll the newly shown panel into view — without this the tab switches
+    below the fold and the click looks like it did nothing. */
+ sec.scrollIntoView({behavior:'instant',block:'start'});
+}
+function scorePet(){
+ const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+ const age=clamp(+document.getElementById('rage').value||0,0,360),
+       h=clamp(+document.getElementById('rhealth').value||0,0,2),
+       ph=clamp(+document.getElementById('rphoto').value||0,0,50);
+ const name=document.getElementById('rname').value.trim()||'This pet',
+       type=document.getElementById('rtype').value,
+       desc=document.getElementById('rdesc').value.trim()||'A gentle soul still waiting for a home.';
+ const s=clamp(Math.round(30+age*0.35+h*14+(ph<3?12:0)),1,98);
+ const preview={name,type,fur:type==='Cat'?'#e8a15c':'#b07a4a',fur2:'#fff3e2',bg:['#fdeeda','#f7cf9f'],collar:'#0c6b57',patch:0};
+ document.getElementById('rout').innerHTML=`
+ <div class="art" style="border-radius:14px;overflow:hidden">${art(preview,'prev')}</div>
+ <div class="dial"><span class="n">${s}<small>/100</small></span><span><b>Overlooked Score</b><br><span style="color:var(--mut)">Campaign generated — ranked against the board by this score.</span></span></div>
+ <p><b>Story:</b> ${esc(name)} (${esc(type.toLowerCase())}) is waiting quietly. ${esc(desc)}</p>
+ <p><b>Photo tips:</b> face visible, close-up, bright light, no blur — the appeal model flags these first.${ph<3?' <b>Only '+ph+' photo(s) so far — add at least 3.</b>':''}</p>
+ <p style="margin-bottom:0"><b>Suggested target:</b> RM${120+h*60}/mo (food${h?' + vet':''}) · 92% to you, 8% payment fee.</p>`;
+}
+document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.show)));
+document.getElementById('scoreBtn').addEventListener('click',scorePet);
+document.getElementById('pets').addEventListener('click',e=>{
+ const b=e.target.closest('[data-sponsor]');if(b&&!b.disabled)sponsor(+b.dataset.sponsor)});
+document.getElementById('heroArt').innerHTML=art(pets[0],'hero');
+render();
+</script></body></html>
